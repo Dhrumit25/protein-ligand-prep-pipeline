@@ -18,7 +18,10 @@ format. PDBQT contains 3D coordinates, partial charges, AutoDock atom types,
 and—for ligands—rotatable-bond information.
 
 This project prepares those files and writes reports explaining what changed.
-It does **not** run docking.
+It does **not** run docking. Keeping preparation separate means you can
+inspect protonation, waters, metals and cofactors before spending time on
+Vina/GNINA docking, and another person can reproduce the same prepared files
+from the manifest and reports.
 
 ## Step 1: Download the project
 
@@ -150,6 +153,21 @@ take several minutes.
 
 You should not see a final red error. Warnings are usually okay.
 
+### If pip installation fails: use conda
+
+RDKit, OpenMM/PDBFixer and Meeko are large scientific packages. On some
+computers, especially with a very new Python version, pip installation can
+fail. In that case, install Miniconda/Anaconda, open a terminal in the project
+folder, and run:
+
+```bash
+conda env create -f environment.yml
+conda activate protein-ligand-prep
+```
+
+Use either the `.venv` route or the conda route, not both at the same time.
+After installation, continue with the demo below.
+
 ## Step 6: Run the demo
 
 ```bash
@@ -214,6 +232,11 @@ docking-prep ligand --file examples/ligands.csv --output-dir results/ligands
 
 Supported ligand files: `.smi`, `.csv`, `.sdf`, `.mol`, `.mol2`, `.pdb`.
 
+You can repeat `--smiles` in one command to prepare several ligands. If a
+SMILES contains a salt/counterion, it is preserved by default. Add
+`--largest-fragment` to the same `docking-prep ligand` command only when you
+intentionally want to keep just the largest fragment.
+
 Open `results/ligands/ligand_summary.csv` to see successes and failures.
 Open each `*_report.json` to check charge, stereochemistry, optimisation, and
 warnings.
@@ -277,8 +300,14 @@ This project stops at preparation. Docking itself is a separate step.
 docking-prep validate results/protein/demo_protein_receptor.pdbqt
 ```
 
-Validation checks coordinates, charges, atom types, and torsion records. It
-cannot prove the scientific preparation choices are correct.
+Validation is a basic structural check. It fails files with no atoms,
+unreadable/non-finite coordinates, missing or unreadable charges, or a
+malformed `TORSDOF` record. It reports atom count, total charge and atom
+types; unknown atom types and torsion-record mismatches are warnings.
+
+Validation cannot prove protonation, tautomer, stereochemistry, cofactor or
+metal retention, histidine state, binding site or docking box are correct.
+Read the preparation reports and inspect the structure before docking.
 
 ## Common errors
 
@@ -308,6 +337,34 @@ Use Command Prompt activation:
 Check that the terminal is inside the project folder and that the input file
 path is correct. Use `dir` on Windows or `ls` on macOS/Linux.
 
+### Download failed: SSL, timeout or network error
+
+PubChem, ChEMBL, RCSB PDB and AlphaFold downloads need internet access.
+Check your connection and any college/company proxy or firewall, confirm the
+CID/ChEMBL ID/PDB ID/UniProt accession, and retry. The demo works offline.
+For PubChem, a numeric CID is safer than an ambiguous compound name.
+
+### Empty or invalid PDBQT
+
+Run:
+
+```bash
+docking-prep validate path/to/file.pdbqt
+```
+
+Then read the matching ligand `*_report.json` or protein `*_report.md`.
+Do not dock a PDBQT that failed validation.
+
+### Meeko script not found
+
+If you see `mk_prepare_ligand.py` or `mk_prepare_receptor.py` not found,
+Meeko is probably installed in a different environment. Activate the project
+`.venv` or conda environment and reinstall:
+
+```bash
+python -m pip install -e .
+```
+
 ### Ligand preparation failed
 
 Open `ligand_summary.csv`. Common causes are invalid SMILES, undefined or
@@ -325,7 +382,11 @@ docking-prep protein --file my_protein.pdb --retain-residue HEM --output-dir res
 docking-prep protein --file my_protein.pdb --keep-hetero --output-dir results/protein
 ```
 
-Do not blindly keep everything. Inspect the binding site.
+Do not blindly keep everything. Inspect the binding site. You can also remove
+a named residue with `--remove-residue NAME`. Repeat `--retain-residue` or
+`--remove-residue` for several residue names. After rerunning, check the new
+report and view the prepared structure; keeping a metal/cofactor does not
+guarantee its Meeko atom types and charges are chemically correct.
 
 ## Glossary
 

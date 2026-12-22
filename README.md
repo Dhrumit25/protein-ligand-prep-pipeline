@@ -1,5 +1,8 @@
 # protein-ligand-prep-pipeline
 
+[![Licence: MIT](https://img.shields.io/badge/Licence-MIT-yellow.svg)](LICENSE)
+[![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10%E2%80%933.12-blue.svg)](pyproject.toml)
+
 **Prepare protein and ligand PDBQT files for molecular docking**
 
 Prepare protein and ligand PDBQT files for molecular docking: clean structures, add hydrogens/protonate, optimise ligands, assign charges, validate outputs and record every preparation decision.
@@ -8,8 +11,11 @@ Prepare protein and ligand PDBQT files for molecular docking: clean structures, 
 [Beginner guide](docs/beginner_guide.md)
 
 This repository is **preparation only**. It does not run AutoDock Vina or
-GNINA. It produces docking-ready PDBQT files plus a manifest that a future
-docking-runner can read.
+GNINA. Keeping preparation separate makes each docking run reproducible and
+auditable: protonation, tautomer, water, metal and cofactor decisions are
+recorded in reports and a manifest before any CPU/GPU docking time is spent.
+A docking runner can then read those prepared files without silently changing
+the chemistry.
 
 The installed command is still called `docking-prep` for simplicity; the
 repository name is `protein-ligand-prep-pipeline`.
@@ -96,6 +102,56 @@ Outputs include `manifest.json` and `manifest.yaml` with receptor/ligand
 paths, box centre/size, reports, failures, and example Vina/GNINA commands.
 The example commands are documentation only; this tool does not run docking.
 
+A combined/demo output folder looks like this (names vary with your inputs):
+
+```text
+results/demo/
+├── manifest.json
+├── manifest.yaml
+├── ligands/
+│   ├── aspirin.pdbqt
+│   ├── aspirin.sdf
+│   ├── aspirin_report.json
+│   ├── caffeine.pdbqt
+│   ├── ligand_summary.csv
+│   └── ligand_summary.json
+└── protein/
+    ├── demo_protein_receptor.pdbqt
+    ├── demo_protein_prepared.pdb
+    ├── demo_protein_cleaned.pdb
+    ├── demo_protein_vina_box.txt
+    ├── demo_protein_receptor.json
+    ├── demo_protein_report.json
+    └── demo_protein_report.md
+```
+
+The manifest is a full preparation record, not just a file list. Abridged
+from the real demo manifest:
+
+```json
+{
+  "docking_ready": true,
+  "ligand_failures": [],
+  "protein": {
+    "box_center": [0.0, 0.0, 0.0],
+    "box_size": [22.0, 22.0, 22.0],
+    "outputs": {
+      "receptor_pdbqt": "results/demo/protein/demo_protein_receptor.pdbqt",
+      "vina_box": "results/demo/protein/demo_protein_vina_box.txt",
+      "report_markdown": "results/demo/protein/demo_protein_report.md"
+    }
+  },
+  "ligands": [
+    {
+      "name": "aspirin",
+      "formal_charge": -1,
+      "prepared_smiles": "CC(=O)Oc1ccccc1C(=O)[O-]",
+      "outputs": {"pdbqt": "results/demo/ligands/aspirin.pdbqt"}
+    }
+  ]
+}
+```
+
 ## Quick start
 
 Python 3.10–3.12 is supported.
@@ -108,6 +164,24 @@ source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps
 python -m pip install --upgrade pip
 python -m pip install -e .
 ```
+
+### Installation notes: pip vs conda
+
+`pip install -e .` inside a Python 3.10–3.12 virtual environment is the
+simplest route. RDKit, OpenMM/PDBFixer and Meeko ship
+large binary dependencies, though, so on some Windows/macOS setups pip wheels
+can clash or be unavailable for a new Python version. If pip installation
+fails, use the supplied conda environment instead; it installs RDKit, Meeko,
+Gemmi, SciPy, ProDy, OpenMM and PDBFixer from conda-forge, then installs this
+project and Dimorphite-DL with pip:
+
+```bash
+conda env create -f environment.yml
+conda activate protein-ligand-prep
+```
+
+Do not mix a conda environment and a separate `.venv` in the same terminal
+session. Whichever route you choose, run the offline demo before real work.
 
 Run the offline demo:
 
@@ -135,6 +209,10 @@ docking-prep ligand \
   --smiles "caffeine=CN1C=NC2=C1C(=O)N(C(=O)N2C)C" \
   --output-dir results/ligands
 ```
+
+`--smiles` is repeatable: use it once per ligand, as above. Salts/fragments
+are preserved unless `--largest-fragment` is added to the same
+`docking-prep ligand` (or `docking-prep prepare`) command.
 
 Prepare a ligand batch:
 
@@ -165,6 +243,21 @@ Validate PDBQT files:
 docking-prep validate results/protein/*_receptor.pdbqt results/ligands/*.pdbqt
 ```
 
+### What PDBQT validation does — and does not — check
+
+`docking-prep validate` performs basic structural checks. It fails a file
+when it is missing, has no `ATOM`/`HETATM` records, has unreadable or
+non-finite coordinates, has a missing/unreadable/non-finite partial charge,
+or has a malformed `TORSDOF` record. It reports atom count, total partial
+charge and AutoDock atom-type counts. Unrecognised atom types and a
+`TORSDOF`/`BRANCH` mismatch are warnings, not automatic failures, because
+specialised setups can legitimately differ.
+
+Validation does **not** prove correct protonation, tautomer, stereochemistry,
+cofactor/metal retention, histidine state, binding-site choice or docking
+box. Those scientific decisions must be checked in the preparation reports
+and by inspecting the structure.
+
 ## Important scientific warnings
 
 Automated preparation is a model choice, not proof that the chemistry is
@@ -181,9 +274,49 @@ correct.
 - Protein waters, metals, cofactors, histidine states, missing loops, and
   binding-site residues must be inspected before docking.
 - PDBFixer hydrogen addition at a pH is not a full pKa calculation.
+- Meeko receptor conversion plus PDBFixer can be finicky around
+  non-standard cofactors, metals and protonation/charge conventions. Before
+  docking, open the protein `*_report.md`/`*_report.json` and check
+  `retained_hetero_residues`, `removed_residues`, warnings and total PDBQT
+  charge. Override decisions explicitly with `--retain-residue NAME`,
+  `--remove-residue NAME`, `--keep-waters` or `--keep-hetero` (repeat
+  `--retain-residue`/`--remove-residue` as needed), then inspect the prepared
+  PDB/PDBQT in a molecular viewer. Retaining a cofactor in the PDB does not
+  guarantee Meeko assigns it chemically sensible atom types/charges.
 - A FASTA sequence alone is not a dockable 3D structure. Use a PDB/mmCIF
   structure or an AlphaFold model.
 - Docking hits require experimental validation.
+
+## Troubleshooting
+
+- **`docking-prep: command not found`:** activate the same virtual/conda
+  environment used for installation, or run `python -m docking_prep --help`.
+  If that also fails, reinstall from the repository root with
+  `python -m pip install -e .`.
+- **SSL, timeout or network errors from PubChem/ChEMBL/RCSB/AlphaFold:**
+  check the internet connection, institutional proxy/firewall and identifier
+  spelling, then retry. These are live database downloads; the offline demo
+  needs no network. Prefer a PubChem CID over an ambiguous compound name.
+- **Empty or invalid PDBQT:** run `docking-prep validate FILE.pdbqt`, then
+  read the ligand `*_report.json` or protein `*_report.md`. Common causes are
+  invalid SMILES, unsupported atoms/fragments, an empty structure file, or a
+  cofactor/metal that Meeko could not type. Do not dock a file that failed
+  validation just because a docking program opens it.
+- **Meeko script not found (`mk_prepare_ligand.py` /
+  `mk_prepare_receptor.py`):** Meeko was installed into a different
+  environment from the active Python. Activate the project environment and
+  reinstall with `python -m pip install -e .`, or recreate it from
+  `environment.yml`.
+
+## Roadmap to v0.2.0
+
+- Versioned `manifest.json` schema so downstream runners can validate inputs.
+- Scientific benchmark/redocking validation on known protein–ligand
+  complexes, with failures documented rather than hidden.
+- More protonation/tautomer edge-case tests.
+- More metals, cofactors and alternate-location (altloc) tests.
+- Companion Vina/GNINA docking-runner repository that consumes this
+  manifest; preparation and docking will remain separate tools.
 
 ## Repository layout
 

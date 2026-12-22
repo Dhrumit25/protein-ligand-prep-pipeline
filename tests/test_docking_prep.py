@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from docking_prep import downloads
-from docking_prep.cli import main
+from docking_prep.cli import build_parser, main
 from docking_prep.common import PrepError, find_meeko_script
 from docking_prep.demo_data import DEMO_PROTEIN_PDB
 from docking_prep.ligand import LigandInput, LigandOptions, load_ligand_file, prepare_ligands
@@ -154,3 +154,25 @@ def test_cli_demo(tmp_path: Path) -> None:
     assert manifest["docking_ready"] is True
     assert len(manifest["ligands"]) == 2
     assert Path(manifest["protein"]["outputs"]["receptor_pdbqt"]).exists()
+
+
+def test_cli_repeated_smiles_and_largest_fragment_placement() -> None:
+    parser = build_parser()
+    args = parser.parse_args(
+        [
+            "ligand",
+            "--smiles",
+            "ethanol=CCO",
+            "--smiles",
+            "acetic_acid=CC(=O)O",
+            "--largest-fragment",
+        ]
+    )
+    assert args.smiles == ["ethanol=CCO", "acetic_acid=CC(=O)O"]
+    assert args.largest_fragment is True
+
+    prepare_args = parser.parse_args(
+        ["prepare", "--smiles", "ethanol=CCO", "--largest-fragment"]
+    )
+    assert prepare_args.smiles == ["ethanol=CCO"]
+    assert prepare_args.largest_fragment is True

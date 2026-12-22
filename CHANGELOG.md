@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Documentation: clearer prep-only boundary, real output tree/manifest
+  snippet, pip-vs-conda installation notes, exact PDBQT validation scope,
+  Meeko/PDBFixer cofactor and metal caveats, troubleshooting and v0.2.0
+  roadmap.
+
 ## v0.1.0 — First public release
 
 Prepare protein and ligand PDBQT files for molecular docking: clean
