@@ -25,12 +25,12 @@ repository name is `protein-ligand-prep-pipeline`.
 *How it works: protein and ligand inputs in, validated PDBQT files and a
 preparation manifest out. Docking itself is a separate step.*
 
-![Terminal showing the offline demo command completing and producing aspirin, caffeine and receptor PDBQT files plus a manifest, followed by PDBQT validation reporting all three files valid.](docs/assets/demo-terminal.svg)
+![Terminal output of the offline demo command, producing aspirin, caffeine and synthetic receptor PDBQT files plus a manifest.](docs/assets/demo-terminal.svg)
 
 *The offline demo (`docking-prep demo --output-dir results/demo`) prepares
 aspirin and caffeine plus a synthetic peptide fixture — no internet needed.*
 
-![Demo output summary from the verified demo reports: aspirin PDBQT with formal charge −1 at pH 7.4, caffeine PDBQT, synthetic receptor PDBQT, all valid, and a manifest reporting docking_ready true.](docs/assets/demo-outputs.svg)
+![Table of demo outputs from the manifest: aspirin PDBQT with formal charge −1 at pH 7.4, caffeine PDBQT and synthetic receptor PDBQT, all valid.](docs/assets/demo-outputs.svg)
 
 *What the demo actually produces, with values taken from its own preparation
 reports. The demo receptor is a synthetic fixture, not a biological target.*
