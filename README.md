@@ -2,6 +2,7 @@
 
 [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-yellow.svg)](LICENSE)
 [![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10%E2%80%933.12-blue.svg)](pyproject.toml)
+[![CI](https://github.com/Dhrumit25/protein-ligand-prep-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhrumit25/protein-ligand-prep-pipeline/actions/workflows/ci.yml)
 
 **Protein–ligand preparation for molecular docking: convert SMILES to PDBQT and prepare receptor PDBQT files for AutoDock Vina and GNINA**
 
