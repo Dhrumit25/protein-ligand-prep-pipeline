@@ -3,9 +3,9 @@
 [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-yellow.svg)](LICENSE)
 [![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10%E2%80%933.12-blue.svg)](pyproject.toml)
 
-**Prepare protein and ligand PDBQT files for molecular docking**
+**Protein–ligand preparation for molecular docking: convert SMILES to PDBQT and prepare receptor PDBQT files for AutoDock Vina and GNINA**
 
-Prepare protein and ligand PDBQT files for molecular docking: clean structures, add hydrogens/protonate, optimise ligands, assign charges, validate outputs and record every preparation decision.
+This beginner-friendly Python pipeline handles protein ligand preparation for molecular docking. It can convert SMILES to PDBQT, prepare a receptor PDBQT from a PDB/mmCIF structure, and create AutoDock Vina/GNINA input files with RDKit, Meeko and PDBFixer. Ligands can come from SMILES, SDF, PubChem or ChEMBL; proteins can come from a local structure, RCSB PDB or AlphaFold. It cleans structures, adds hydrogens/protonates, optimises ligands, assigns charges, validates outputs and records every preparation decision.
 
 **New to GitHub, Python, or the terminal? Start here:**
 [Beginner guide](docs/beginner_guide.md)
@@ -37,6 +37,19 @@ reports. The demo receptor is a synthetic fixture, not a biological target.*
 
 Current version: **v0.1.0** — first public release. See
 [CHANGELOG.md](CHANGELOG.md).
+
+## Who is this for? Common use cases
+
+- Students learning molecular docking who need to **convert SMILES to PDBQT** without manually clicking through several tools.
+- Researchers who want to **prepare a protein for AutoDock Vina** or GNINA from an RCSB PDB structure or AlphaFold model.
+- Virtual-screening projects that need batch ligand preparation from SMILES, SDF, PubChem or ChEMBL.
+- Anyone who wants an auditable preparation manifest instead of unexplained PDBQT files.
+
+After preparation, dock the files with the companion
+[vina-gnina-docking-pipeline](https://github.com/Dhrumit25/vina-gnina-docking-pipeline).
+For a complete project example using host scRNA-seq and pathogen docking, see
+[tb-scrna-docking-pipeline](https://github.com/Dhrumit25/tb-scrna-docking-pipeline).
+
 
 ## What it does
 
@@ -308,6 +321,29 @@ correct.
   reinstall with `python -m pip install -e .`, or recreate it from
   `environment.yml`.
 
+## FAQ
+
+### How do I convert SMILES to PDBQT?
+
+Install the project, then run `docking-prep ligand --smiles "name=SMILES" --output-dir results/ligands`. The tool generates a 3D structure, optimises it, protonates it at the chosen pH and writes a Meeko PDBQT file plus a preparation report.
+
+### How do I prepare a protein for AutoDock Vina or GNINA?
+
+Run `docking-prep protein --pdb-id 1IEP --chains A --output-dir results/protein`, or use `--file` for a local PDB/mmCIF and `--uniprot` for an AlphaFold model. Check the report for retained waters, metals and cofactors before docking.
+
+### Does this repository run docking?
+
+No. This repository is preparation only. Use the companion [vina-gnina-docking-pipeline](https://github.com/Dhrumit25/vina-gnina-docking-pipeline) to run AutoDock Vina or GNINA, rank docking scores and summarise post-docking contacts.
+
+### Can I prepare many ligands for virtual screening?
+
+Yes. Use a `.smi` or `.csv` batch file, or download ligands from PubChem/ChEMBL. One failed ligand is reported without stopping the rest of the batch.
+
+### Can I dock a FASTA sequence directly?
+
+No. A FASTA sequence is not a 3D structure. Use an experimental PDB/mmCIF structure or an AlphaFold model first.
+
+
 ## Roadmap to v0.2.0
 
 - Versioned `manifest.json` schema so downstream runners can validate inputs.
@@ -315,8 +351,10 @@ correct.
   complexes, with failures documented rather than hidden.
 - More protonation/tautomer edge-case tests.
 - More metals, cofactors and alternate-location (altloc) tests.
-- Companion Vina/GNINA docking-runner repository that consumes this
-  manifest; preparation and docking will remain separate tools.
+- Deeper integration with the companion
+  [vina-gnina-docking-pipeline](https://github.com/Dhrumit25/vina-gnina-docking-pipeline),
+  which already consumes this manifest; preparation and docking will remain
+  separate tools.
 
 ## Repository layout
 

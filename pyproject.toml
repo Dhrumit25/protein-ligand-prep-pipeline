@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = { text = "MIT" }
 authors = [{ name = "Dhrumitsinh Parmar" }]
+keywords = ["molecular-docking", "protein-ligand-preparation", "pdbqt", "smiles-to-pdbqt", "autodock-vina", "gnina", "rdkit", "meeko", "pdbfixer", "pubchem", "chembl", "rcsb", "alphafold", "bioinformatics"]
 dependencies = [
   "rdkit>=2024.3",
   "meeko>=0.5",

@@ -9,3 +9,18 @@ authors:
   - family-names: Parmar
     given-names: Dhrumitsinh
 repository-code: "https://github.com/Dhrumit25/protein-ligand-prep-pipeline"
+keywords:
+  - molecular-docking
+  - protein-ligand-preparation
+  - pdbqt
+  - smiles-to-pdbqt
+  - autodock-vina
+  - gnina
+  - rdkit
+  - meeko
+  - pdbfixer
+  - pubchem
+  - chembl
+  - rcsb
+  - alphafold
+  - bioinformatics
