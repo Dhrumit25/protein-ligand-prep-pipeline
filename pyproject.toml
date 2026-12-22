@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "protein-ligand-prep-pipeline"
+version = "0.1.0"
+description = "Prepare protein and ligand PDBQT files for molecular docking: clean structures, add hydrogens/protonate, optimise ligands, assign charges, validate outputs and record every preparation decision."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "Dhrumitsinh Parmar" }]
+dependencies = [
+  "rdkit>=2024.3",
+  "meeko>=0.5",
+  "gemmi>=0.6",
+  "scipy>=1.11",
+  "prody>=2.4",
+  "dimorphite-dl>=1.2",
+  "openmm>=8",
+  "pdbfixer>=1.9",
+  "requests>=2.32",
+  "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+docking-prep = "docking_prep.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

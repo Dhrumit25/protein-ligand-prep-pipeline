@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "protein-ligand-prep-pipeline"
+version: 0.1.0
+date-released: 2026-12-22
+license: MIT
+abstract: "Prepare protein and ligand PDBQT files for molecular docking: clean structures, add hydrogens/protonate, optimise ligands, assign charges, validate outputs and record every preparation decision."
+authors:
+  - family-names: Parmar
+    given-names: Dhrumitsinh
+repository-code: "https://github.com/Dhrumit25/protein-ligand-prep-pipeline"

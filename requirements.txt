@@ -1,0 +1,10 @@
+rdkit>=2024.3
+meeko>=0.5
+gemmi>=0.6
+scipy>=1.11
+prody>=2.4
+dimorphite-dl>=1.2
+openmm>=8
+pdbfixer>=1.9
+requests>=2.32
+PyYAML>=6

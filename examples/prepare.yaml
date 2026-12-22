@@ -1,0 +1,25 @@
+# Example combined preparation config.
+# Replace the PDB ID and ligands with your own system, then run:
+# docking-prep prepare --config examples/prepare.yaml
+
+output_dir: results/prepared
+
+protein:
+  pdb_id: 1IEP
+  # file: my_protein.pdb
+  # uniprot: P00533
+  ph: 7.4
+  chains: [A]
+  # box_center: [15.0, 10.0, 5.0]
+  # box_size: [22.0, 22.0, 22.0]
+
+ligands:
+  ph: 7.4
+  smiles:
+    - aspirin=CC(=O)Oc1ccccc1C(=O)O
+  pubchem_cids:
+    - 2519  # caffeine
+  # files:
+  #   - examples/ligands.smi
+  # chembl_ids:
+  #   - CHEMBL25

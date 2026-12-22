@@ -1,0 +1,19 @@
+name: protein-ligand-prep
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.10,<3.13
+  - rdkit
+  - meeko
+  - gemmi
+  - scipy
+  - prody
+  - openmm
+  - pdbfixer
+  - requests
+  - pyyaml
+  - pip
+  - pip:
+      - dimorphite-dl>=1.2
+      - -e .
