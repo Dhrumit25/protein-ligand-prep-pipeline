@@ -14,6 +14,24 @@ docking-runner can read.
 The installed command is still called `docking-prep` for simplicity; the
 repository name is `protein-ligand-prep-pipeline`.
 
+![Workflow diagram: ligand inputs (SMILES, SDF, batch files, PubChem, ChEMBL) and protein inputs (PDB/mmCIF, RCSB PDB ID, AlphaFold) are cleaned, protonated, optimised, charged and validated, producing ligand PDBQT, receptor PDBQT, reports and a manifest. A FASTA sequence alone is not dockable.](docs/assets/workflow.svg)
+
+*How it works: protein and ligand inputs in, validated PDBQT files and a
+preparation manifest out. Docking itself is a separate step.*
+
+![Terminal showing the offline demo command completing and producing aspirin, caffeine and receptor PDBQT files plus a manifest, followed by PDBQT validation reporting all three files valid.](docs/assets/demo-terminal.svg)
+
+*The offline demo (`docking-prep demo --output-dir results/demo`) prepares
+aspirin and caffeine plus a synthetic peptide fixture — no internet needed.*
+
+![Demo output summary from the verified demo reports: aspirin PDBQT with formal charge −1 at pH 7.4, caffeine PDBQT, synthetic receptor PDBQT, all valid, and a manifest reporting docking_ready true.](docs/assets/demo-outputs.svg)
+
+*What the demo actually produces, with values taken from its own preparation
+reports. The demo receptor is a synthetic fixture, not a biological target.*
+
+Current version: **v0.1.0** — first public release. See
+[CHANGELOG.md](CHANGELOG.md).
+
 ## What it does
 
 ### Ligands
